@@ -1,50 +1,56 @@
-# 手写数字识别多模型集成与仿射增强分类（Digit Recognizer）
+<p align="right">
+  <a href="README_zh.md">
+    <img src="https://img.shields.io/badge/Language-%E4%B8%AD%E6%96%87-blue?style=for-the-badge" alt="Switch to Chinese">
+  </a>
+</p>
 
-**Kaggle Digit Recognizer（MNIST）** 独立计算机视觉工程解决方案，通过纯二维空间仿射几何增强（小幅旋转、各向异性平移与随机缩放）、多阶段深度卷积神经网络集合与多模型概率平均实现高精度数字识别，以 **Classification Accuracy** 为核心评测指标。
+# Handwritten Digit Recognition: Multi-Model Ensemble with Affine Augmentation (Digit Recognizer)
+
+An independent computer-vision engineering solution for **Kaggle Digit Recognizer (MNIST)** combining pure 2D spatial affine geometric augmentation (small rotations, anisotropic translations, and random scaling), a multi-stage deep CNN ensemble, and soft-probability averaging for high-accuracy digit classification, evaluated by **Classification Accuracy**.
 
 ---
 
-## 核心成绩与模型演进
+## Key Results & Model Progression
 
-| 模型方案 | 真实图像建模准确率 | 说明 |
+| Model Approach | Image Classification Accuracy | Notes |
 |---|---|---|
-| **仿射增强多层感知机与特征融合** | OOF **0.99021** | 小角度随机仿射增广抑制笔迹形变过拟合 |
-| **多卷积网络集成（Sub `57975042`）** | 公开榜 **0.99682** | 严格独立 3,000 样本留出验证 + 多网络仿射增强协同集成 |
+| **Affine-Augmented MLP & Feature Fusion** | OOF **0.99021** | Small-angle random affine augmentation curbs overfitting to handwriting deformation |
+| **Multi-CNN Ensemble (Sub `57975042`)** | Public LB **0.99682** | Strict isolated 3,000-sample holdout validation + multi-network affine-augmented ensemble |
 
 ---
 
-## 原创技术方案
+## Original Technical Approach
 
-1. **实时空间仿射增强多分支深度卷积集成（`src/train_cnn.py`）**：
-   - 构造多层批归一化（BatchNorm）与轻度空间丢弃的轻量高效 `28×28` 卷积网络；
-   - 在每个训练轮次对图像施加可控范围内小角度旋转、亚像素平移与轻微缩放扰动，显著拓展笔划旋转平移不变性边界；
-   - 从训练集划出严格隔离的 3,000 张验证图像校验泛化增益，并将多随机种子独立训练的卷积网络软概率平均输出最终识别类别。
-2. **CPU 友好型快速仿射 MLP 基线（`src/train_augmented_ensemble.py`）**：
-   - 利用 `scipy.ndimage.affine_transform` 在无 GPU 环境中快速生成受控手写歪斜增广副本，开箱复现高精度 OOF 基线。
+1. **Real-Time Spatial Affine-Augmented Multi-Branch Deep CNN Ensemble (`src/train_cnn.py`)**:
+   - Builds a lightweight, high-efficiency `28×28` convolutional network with multi-layer BatchNorm and light spatial dropout;
+   - Applies controlled small-angle rotations, sub-pixel shifts, and mild scaling perturbations each epoch to expand stroke rotation/translation invariance;
+   - Validates generalization gain on a strictly isolated 3,000-image holdout split and averages soft probabilities across independently seeded CNNs for final predictions.
+2. **CPU-Friendly Fast Affine MLP Baseline (`src/train_augmented_ensemble.py`)**:
+   - Uses `scipy.ndimage.affine_transform` to generate controlled handwriting-distortion copies without a GPU, reproducing a strong OOF baseline out of the box.
 
 ---
 
-## 仓库结构
+## Repository Structure
 
 ```text
 handwritten-digit-recognition/
 ├── src/
-│   ├── train_cnn.py                 # 仿射数据增强 + 多网络卷积集成 PyTorch 主流程
-│   └── train_augmented_ensemble.py  # 轻量 CPU 仿射增广 MLP 基线
+│   ├── train_cnn.py                 # Affine data augmentation + multi-CNN ensemble PyTorch pipeline
+│   └── train_augmented_ensemble.py  # Lightweight CPU affine-augmented MLP baseline
 ├── requirements.txt
 └── LICENSE
 ```
 
 ---
 
-## 快速开始
+## Quick Start
 
 ```bash
 pip install -r requirements.txt
 
-# 1. 运行多网络卷积集成（支持 CPU / CUDA 自动适配）
+# 1. Run the multi-CNN ensemble (auto-selects CPU / CUDA)
 python src/train_cnn.py
 
-# 2. 运行快速 CPU 仿射增强 MLP 基线
+# 2. Run the fast CPU affine-augmented MLP baseline
 python src/train_augmented_ensemble.py --data-dir data --output outputs/submission_mlp.csv
 ```
